@@ -19,6 +19,11 @@
 
 #define DEFAULT_THRESHOLD 30
 
+#define SIM_TEMP_OF_20_C 20
+#define SIM_TEMP_OF_30_C 30
+#define SIM_TEMP_OF_40_C 40
+#define SIM_TEMP_OF_50_C 50
+
 /*
  * Shared by every suite: a clean fake, then the module initialised
  * with the fake device. temp_alarm_init() resets all module state,
@@ -75,7 +80,16 @@ ZTEST(temp_alarm_check, test_below_threshold)
 	 * Check the status, and how the module talked to the sensor.
 	 * See TEST_SPEC.md "Suite temp_alarm_check" #1.
 	 */
-	ztest_test_skip();
+	struct temp_alarm_status status;
+
+	sensor_fake_set_temperature(SIM_TEMP_OF_20_C);
+	temp_alarm_check();
+	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
+
+	zassert_equal(status.last_temp, SIM_TEMP_OF_20_C, "Set last temp to %d C, on reading got back %d",
+		      SIM_TEMP_OF_20_C, status.last_temp);
+	zassert_equal(status.is_alarming, false, "Expecting sensor not to be alarming, got back %d",
+		      status.is_alarming);
 }
 
 ZTEST(temp_alarm_check, test_at_threshold)
@@ -83,7 +97,16 @@ ZTEST(temp_alarm_check, test_at_threshold)
 	/* TODO(l8-task1): a reading equal to the threshold (30 C) is not an alarm.
 	 * See TEST_SPEC.md "Suite temp_alarm_check" #2.
 	 */
-	ztest_test_skip();
+	struct temp_alarm_status status;
+
+	sensor_fake_set_temperature(SIM_TEMP_OF_30_C);
+	temp_alarm_check();
+	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
+
+	zassert_equal(status.is_alarming, false, "Expecting sensor not to be alarming, got back %d",
+		      status.is_alarming);
+	zassert_equal(status.alarm_count, 0, "Expecting alarm count to be zero, got back %d",
+		      status.alarm_count);
 }
 
 ZTEST(temp_alarm_check, test_above_threshold)
@@ -91,7 +114,18 @@ ZTEST(temp_alarm_check, test_above_threshold)
 	/* TODO(l8-task1): a reading of 40 C raises the alarm and counts it.
 	 * See TEST_SPEC.md "Suite temp_alarm_check" #3.
 	 */
-	ztest_test_skip();
+	struct temp_alarm_status status;
+
+	sensor_fake_set_temperature(SIM_TEMP_OF_40_C);
+	temp_alarm_check();
+	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
+
+	zassert_equal(status.last_temp, SIM_TEMP_OF_40_C, "Set last temp to %d C, on reading got back %d",
+		      SIM_TEMP_OF_40_C, status.last_temp);
+	zassert_equal(status.is_alarming, true, "Expecting sensor to be alarming, got back %d",
+		      status.is_alarming);
+	zassert_equal(status.alarm_count, 1, "Expecting alarm count to be %d, got back %d",
+		      1, status.alarm_count);
 }
 
 /*
@@ -109,7 +143,18 @@ ZTEST(temp_alarm_threshold, test_new_threshold_clears_alarm)
 	 * above the reading. The alarm must clear and stay cleared.
 	 * See TEST_SPEC.md "Suite temp_alarm_threshold" #1.
 	 */
-	ztest_test_skip();
+	struct temp_alarm_status status;
+
+	sensor_fake_set_temperature(SIM_TEMP_OF_40_C);
+	temp_alarm_check();
+	temp_alarm_set_threshold(SIM_TEMP_OF_50_C);
+	temp_alarm_check();
+	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
+
+	zassert_equal(status.is_alarming, false, "Expecting sensor not to be alarming, got back %d",
+		      status.is_alarming);
+	zassert_equal(status.alarm_count, 1, "Expecting alarm count to be %d, got back %d",
+		      1, status.alarm_count);
 }
 
 /*
@@ -127,5 +172,26 @@ ZTEST(temp_alarm_reset, test_reset_clears_state)
 	 * The alarm state must clear, but the last reading must stay.
 	 * See TEST_SPEC.md "Suite temp_alarm_reset" #1.
 	 */
-	ztest_test_skip();
+	struct temp_alarm_status status;
+
+	sensor_fake_set_temperature(SIM_TEMP_OF_40_C);
+	temp_alarm_check();
+	temp_alarm_check();
+	temp_alarm_check();
+	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
+
+	zassert_equal(status.alarm_count, 3, "Expecting alarm count to be %d, got back %d",
+		      3, status.alarm_count);
+
+	temp_alarm_reset();
+	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
+
+	zassert_equal(status.is_alarming, false, "Expecting sensor not to be alarming, got back %d",
+		      status.is_alarming);
+	zassert_equal(status.alarm_count, 0, "Expecting alarm count to be %d, got back %d",
+		      0, status.alarm_count);
+	zassert_equal(status.last_error, 0, "Expecting alarm count to be %d, got back %d",
+		      0, status.last_error);
+	zassert_equal(status.last_temp, SIM_TEMP_OF_40_C, "Set last temp to %d C, on reading got back %d",
+		      SIM_TEMP_OF_40_C, status.last_temp);
 }
