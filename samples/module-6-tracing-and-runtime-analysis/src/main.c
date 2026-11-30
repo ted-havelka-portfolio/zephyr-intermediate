@@ -5,11 +5,10 @@
 LOG_MODULE_REGISTER(l6_task, LOG_LEVEL_INF);
 
 #define STACK_SIZE            2048
-#define CONTROL_PRIORITY         7
-#define MAINTENANCE_PRIORITY     4
+#define CONTROL_PRIORITY         4
+#define MAINTENANCE_PRIORITY     7
 #define EVENT_PERIOD_MS        250
-// #define MAINTENANCE_LOAD_US  45000
-#define MAINTENANCE_LOAD_US 300000
+#define MAINTENANCE_LOAD_US  45000
 
 struct control_event {
     uint32_t seq;
@@ -19,7 +18,9 @@ struct control_event {
 K_MSGQ_DEFINE(control_queue, sizeof(struct control_event), 4, 4);
 K_SEM_DEFINE(maintenance_start, 0, 1);
 
+#define L6_EXPECTED_LATENCY_MS 10
 static uint32_t missed_count_fs = 0;
+static uint32_t work_item_late_count_fs = 0;
 
 /* ================================================================== */
 /*  Timer expiry: creates one control event                           */
@@ -69,6 +70,9 @@ static void missed_report_helper(const char* caller)
 
 	if (time_since_prev_report >= CONFIG_MISSED_COUNT_INTERVAL_MS) {
 		LOG_INF("[%s] Missed message count %u", caller, missed_count_fs);
+		LOG_INF("[%s] Late work item count %u", caller, work_item_late_count_fs);
+		LOG_INF("[%s] (work expected to take %d ms or less)", caller,
+			L6_EXPECTED_LATENCY_MS);
 		time_previous = time_present;
 	}
 }
@@ -95,13 +99,17 @@ static void control_fn(void *p1, void *p2, void *p3) // Begins with priority 7
 
 		uint32_t latency_ms = k_uptime_get_32() - event.ready_ms;
 		sys_trace_named_event("event_done", event.seq, latency_ms);
+		if (latency_ms > L6_EXPECTED_LATENCY_MS) {
+			work_item_late_count_fs++;
+		}
 
 		LOG_INF("[CONTROL] processed seq=%u, pub time %u", event.seq,
 		event.ready_ms);
 
-		uint32_t time_now = k_uptime_get_32();
+		// uint32_t time_now = k_uptime_get_32();
 		LOG_INF("[CONTROL] processed message in %d milliseconds",
-		time_now - event.ready_ms);
+		// time_now - event.ready_ms);
+		latency_ms);
 
 		/* TODO: [x] Define a response-time guarantee. */
 		/* TODO: [x] Measure latency and count every deadline miss. */
@@ -119,6 +127,10 @@ static void control_fn(void *p1, void *p2, void *p3) // Begins with priority 7
 		// periods.
 
 		if (missed_count_fs > 0) {
+			missed_report_helper("CONTROL");
+		}
+
+		if (work_item_late_count_fs > 0) {
 			missed_report_helper("CONTROL");
 		}
 

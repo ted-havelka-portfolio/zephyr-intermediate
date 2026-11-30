@@ -14,7 +14,7 @@ Some things to note in this task:
 | consumer       | A thread named "control"; reads a message queue          |
 | other CPU load | A thread named "maintenance"; calls k_busy_wait()        |
 
-The maintenance thread simulate heavy CPU work. The call to k_busy_wait() uses
+The maintenance thread simulates heavy CPU work. The call to k_busy_wait() uses
 CPU time, and when this thread's priority is higher than that of the control
 thread, the control thread remains pending until that simulated work of the
 maintenance thread completes.
@@ -94,14 +94,99 @@ Kconfig symbols) set to:
 #define CONTROL_PRIORITY         7
 #define MAINTENANCE_PRIORITY     4
 #define EVENT_PERIOD_MS        250
-// #define MAINTENANCE_LOAD_US  45000
-#define MAINTENANCE_LOAD_US 300000
+#define MAINTENANCE_LOAD_US  45000
 ```
 
-With these settings the maintenance thread runs for 300 milliseconds. This is 50
-millliseconds longer than the "event period" or interval for timer-based message
-production. Sample output looks like the following, and shows dropped messages
-on the consumer side, and queue full error messages on the producer side:
+## Output After 11-30 Application Amendments
+
+Per Iomico feedback the maintenance load period is returned to its original
+value of 45000 ms.  The application now also keeps count of the number of
+work items which take longer than 10 ms to complete.  Strangely, there are
+no longer add-to-queue failures.  The output as of 2026-11-30 is shown
+here:
+
+```
+[00:00:00.000,000] <inf> l6_task: === L6 Homework: Runtime Investigation ===
+[00:00:00.001,000] <inf> l6_task: Control work must start within 10 ms
+[00:00:00.001,000] <inf> l6_task: Inspect, measure, trace, explain, and correct the delay
+[00:00:00.546,000] <inf> l6_task: [CONTROL] processed seq=1, pub time 501
+[00:00:00.546,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
+[00:00:00.796,000] <inf> l6_task: [CONTROL] processed seq=2, pub time 751
+[00:00:00.796,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
+[00:00:01.046,000] <inf> l6_task: [CONTROL] processed seq=3, pub time 1001
+[00:00:01.046,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
+[00:00:01.296,000] <inf> l6_task: [CONTROL] processed seq=4, pub time 1251
+[00:00:01.296,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
+[00:00:01.546,000] <inf> l6_task: [CONTROL] processed seq=5, pub time 1501
+[00:00:01.546,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
+[00:00:01.796,000] <inf> l6_task: [CONTROL] processed seq=6, pub time 1751
+[00:00:01.796,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
+[00:00:02.046,000] <inf> l6_task: [CONTROL] processed seq=7, pub time 2001
+[00:00:02.046,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
+[00:00:02.046,000] <inf> l6_task: [CONTROL] Missed message count 0
+[00:00:02.046,000] <inf> l6_task: [CONTROL] Late work item count 7
+[00:00:02.046,000] <inf> l6_task: [CONTROL] (work expected to take 10 ms or less)
+[00:00:02.296,000] <inf> l6_task: [CONTROL] processed seq=8, pub time 2251
+[00:00:02.296,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
+[00:00:02.546,000] <inf> l6_task: [CONTROL] processed seq=9, pub time 2501
+[00:00:02.546,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
+[00:00:02.796,000] <inf> l6_task: [CONTROL] processed seq=10, pub time 2751
+[00:00:02.796,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
+[00:00:03.046,000] <inf> l6_task: [CONTROL] processed seq=11, pub time 3001
+[00:00:03.046,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
+[00:00:03.296,000] <inf> l6_task: [CONTROL] processed seq=12, pub time 3251
+[00:00:03.296,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
+[00:00:03.546,000] <inf> l6_task: [CONTROL] processed seq=13, pub time 3501
+[00:00:03.546,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
+[00:00:03.796,000] <inf> l6_task: [CONTROL] processed seq=14, pub time 3751
+[00:00:03.796,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
+[00:00:04.046,000] <inf> l6_task: [CONTROL] processed seq=15, pub time 4001
+[00:00:04.046,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
+[00:00:04.046,000] <inf> l6_task: [CONTROL] Missed message count 0
+[00:00:04.046,000] <inf> l6_task: [CONTROL] Late work item count 15
+[00:00:04.046,000] <inf> l6_task: [CONTROL] (work expected to take 10 ms or less)
+[00:00:04.296,000] <inf> l6_task: [CONTROL] processed seq=16, pub time 4251
+[00:00:04.296,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
+```
+
+By switching control thread and maintenance thread priorities, the slow handling
+of work items goes away.  This is evident with
+```
+  #define CONTROL_PRIORITY         4
+  #define MAINTENANCE_PRIORITY     7
+```
+and the consequent output:
+
+```
+[00:00:00.000,000] <inf> l6_task: === L6 Homework: Runtime Investigation ===
+[00:00:00.001,000] <inf> l6_task: Control work must start within 10 ms
+[00:00:00.001,000] <inf> l6_task: Inspect, measure, trace, explain, and correct the delay
+[00:00:00.501,000] <inf> l6_task: [CONTROL] processed seq=1, pub time 501
+[00:00:00.501,000] <inf> l6_task: [CONTROL] processed message in 0 milliseconds
+[00:00:00.751,000] <inf> l6_task: [CONTROL] processed seq=2, pub time 751
+[00:00:00.751,000] <inf> l6_task: [CONTROL] processed message in 0 milliseconds
+[00:00:01.001,000] <inf> l6_task: [CONTROL] processed seq=3, pub time 1001
+[00:00:01.001,000] <inf> l6_task: [CONTROL] processed message in 0 milliseconds
+[00:00:01.251,000] <inf> l6_task: [CONTROL] processed seq=4, pub time 1251
+[00:00:01.251,000] <inf> l6_task: [CONTROL] processed message in 0 milliseconds
+[00:00:01.501,000] <inf> l6_task: [CONTROL] processed seq=5, pub time 1501
+[00:00:01.501,000] <inf> l6_task: [CONTROL] processed message in 0 milliseconds
+[00:00:01.751,000] <inf> l6_task: [CONTROL] processed seq=6, pub time 1751
+[00:00:01.751,000] <inf> l6_task: [CONTROL] processed message in 0 milliseconds
+[00:00:02.001,000] <inf> l6_task: [CONTROL] processed seq=7, pub time 2001
+[00:00:02.001,000] <inf> l6_task: [CONTROL] processed message in 0 milliseconds
+[00:00:02.251,000] <inf> l6_task: [CONTROL] processed seq=8, pub time 2251
+[00:00:02.251,000] <inf> l6_task: [CONTROL] processed message in 0 milliseconds
+```
+
+## Prior Commit Output
+
+Late November amendments changed only the value of MAINTENANCE_LOAD_US, and added
+a global integer and counting code, to track slow work items.  For some reason
+the application in the previous commit with hash 7b17c0b shows failures to add
+messages to the message queue.
+
+The older app version output is captured here:
 
 ```
 [00:00:00.000,000] <inf> l6_task: === L6 Homework: Runtime Investigation ===
