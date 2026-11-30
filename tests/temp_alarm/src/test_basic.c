@@ -83,13 +83,15 @@ ZTEST(temp_alarm_check, test_below_threshold)
 	struct temp_alarm_status status;
 
 	sensor_fake_set_temperature(SIM_TEMP_OF_20_C);
-	temp_alarm_check();
+	zassert_ok(temp_alarm_check(), "Call to temp_alarm_check must succeed");
 	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
 
 	zassert_equal(status.last_temp, SIM_TEMP_OF_20_C, "Set last temp to %d C, on reading got back %d",
 		      SIM_TEMP_OF_20_C, status.last_temp);
 	zassert_equal(status.is_alarming, false, "Expecting sensor not to be alarming, got back %d",
 		      status.is_alarming);
+	zassert_equal(fake_sensor_sample_fetch_fake.call_count, 1, "- 1130 - Expect one call to faked sample fetch "
+		       	"fn, got %", fake_sensor_sample_fetch_fake.call_count);
 }
 
 ZTEST(temp_alarm_check, test_at_threshold)
@@ -100,7 +102,7 @@ ZTEST(temp_alarm_check, test_at_threshold)
 	struct temp_alarm_status status;
 
 	sensor_fake_set_temperature(SIM_TEMP_OF_30_C);
-	temp_alarm_check();
+	zassert_ok(temp_alarm_check(), "Call to temp_alarm_check must succeed");
 	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
 
 	zassert_equal(status.is_alarming, false, "Expecting sensor not to be alarming, got back %d",
@@ -117,7 +119,7 @@ ZTEST(temp_alarm_check, test_above_threshold)
 	struct temp_alarm_status status;
 
 	sensor_fake_set_temperature(SIM_TEMP_OF_40_C);
-	temp_alarm_check();
+	zassert_ok(temp_alarm_check(), "Call to temp_alarm_check must succeed");
 	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
 
 	zassert_equal(status.last_temp, SIM_TEMP_OF_40_C, "Set last temp to %d C, on reading got back %d",
@@ -146,9 +148,14 @@ ZTEST(temp_alarm_threshold, test_new_threshold_clears_alarm)
 	struct temp_alarm_status status;
 
 	sensor_fake_set_temperature(SIM_TEMP_OF_40_C);
-	temp_alarm_check();
-	temp_alarm_set_threshold(SIM_TEMP_OF_50_C);
-	temp_alarm_check();
+	zassert_ok(temp_alarm_check(), "Call to temp_alarm_check must succeed");
+	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
+
+	zassert_equal(status.is_alarming, true, "Expect sensor to be alarming, got back %d",
+		      status.is_alarming);
+
+	zassert_ok(temp_alarm_set_threshold(SIM_TEMP_OF_50_C), "Call to temp_set_threshold must succeed");
+	zassert_ok(temp_alarm_check(), "Call to temp_alarm_check must succeed");
 	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
 
 	zassert_equal(status.is_alarming, false, "Expecting sensor not to be alarming, got back %d",
@@ -175,9 +182,11 @@ ZTEST(temp_alarm_reset, test_reset_clears_state)
 	struct temp_alarm_status status;
 
 	sensor_fake_set_temperature(SIM_TEMP_OF_40_C);
-	temp_alarm_check();
-	temp_alarm_check();
-	temp_alarm_check();
+	zassert_ok(temp_alarm_check(), "Call to temp_alarm_check must succeed");
+	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
+	zassert_ok(temp_alarm_check(), "Call to temp_alarm_check must succeed");
+	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
+	zassert_ok(temp_alarm_check(), "Call to temp_alarm_check must succeed");
 	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
 
 	zassert_equal(status.alarm_count, 3, "Expecting alarm count to be %d, got back %d",
