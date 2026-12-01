@@ -34,8 +34,6 @@ static void before(void *fixture)
 
 	zassume_ok(temp_alarm_init(&fake_sensor_dev, DEFAULT_THRESHOLD),
 		   "precondition: temp_alarm_init must succeed");
-
-	// sensor_fake_set_temperature(SIM_TEMP_OF_20_C);
 }
 
 /*
@@ -136,7 +134,13 @@ ZTEST(temp_alarm_invalid_input, test_get_status_null)
 	/* TODO(l8-task2): a NULL status pointer is rejected.
 	 * See TEST_SPEC.md "Suite temp_alarm_invalid_input" #1.
 	 */
-	ztest_test_skip();
+
+	// struct temp_alarm_status status;
+
+        // zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
+	int32_t rc = temp_alarm_get_status(NULL);
+	zassert_equal(rc, -EINVAL, "From status API with NULL arg "
+		"expecting -EINVAL, but gdt %d", rc);
 }
 
 ZTEST(temp_alarm_invalid_input, test_init_without_device)
@@ -144,7 +148,10 @@ ZTEST(temp_alarm_invalid_input, test_init_without_device)
 	/* TODO(l8-task2): init without a sensor device is rejected.
 	 * See TEST_SPEC.md "Suite temp_alarm_invalid_input" #2.
 	 */
-	ztest_test_skip();
+
+	int32_t rc = temp_alarm_init(NULL, DEFAULT_THRESHOLD);
+	zassert_equal(rc, -ENODEV, "From temp alarm init API with NULL "
+		"sensor pointer, expecting -ENODEV, but gdt %d", rc);
 }
 
 ZTEST(temp_alarm_invalid_input, test_init_threshold_out_of_range)
@@ -152,7 +159,14 @@ ZTEST(temp_alarm_invalid_input, test_init_threshold_out_of_range)
 	/* TODO(l8-task2): init rejects thresholds outside the allowed range.
 	 * See TEST_SPEC.md "Suite temp_alarm_invalid_input" #3.
 	 */
-	ztest_test_skip();
+
+	int32_t rc = temp_alarm_init(&fake_sensor_dev, -1);
+	zassert_equal(rc, -EINVAL, "Initializing temp alarm with -1 "
+		"value, expecting -EINVAL, but gdt %d", rc);
+
+	rc = temp_alarm_init(&fake_sensor_dev, 101);
+	zassert_equal(rc, -EINVAL, "Initializing temp alarm with 101 "
+		"value, expecting -EINVAL, but gdt %d", rc);
 }
 
 ZTEST(temp_alarm_invalid_input, test_set_threshold_out_of_range)
@@ -161,5 +175,12 @@ ZTEST(temp_alarm_invalid_input, test_set_threshold_out_of_range)
 	 * and keeps the old threshold.
 	 * See TEST_SPEC.md "Suite temp_alarm_invalid_input" #4.
 	 */
-	ztest_test_skip();
+
+	int32_t rc = temp_alarm_set_threshold(-1);
+	zassert_equal(rc, -EINVAL, "Setting alarm threshold to -1 "
+		"value, expecting -EINVAL, but gdt %d", rc);
+
+	rc = temp_alarm_set_threshold(101);
+	zassert_equal(rc, -EINVAL, "Setting alarm threshold to 101 "
+		"value, expecting -EINVAL, but gdt %d", rc);
 }
