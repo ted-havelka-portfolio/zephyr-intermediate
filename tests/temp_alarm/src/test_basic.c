@@ -199,7 +199,7 @@ ZTEST(temp_alarm_reset, test_reset_clears_state)
 		      status.is_alarming);
 	zassert_equal(status.alarm_count, 0, "Expecting alarm count to be %d, got back %d",
 		      0, status.alarm_count);
-	zassert_equal(status.last_error, 0, "Expecting alarm count to be %d, got back %d",
+	zassert_equal(status.last_error, 0, "Expecting last error to be %d, got back %d",
 		      0, status.last_error);
 	zassert_equal(status.last_temp, SIM_TEMP_OF_40_C, "Set last temp to %d C, on reading got back %d",
 		      SIM_TEMP_OF_40_C, status.last_temp);
