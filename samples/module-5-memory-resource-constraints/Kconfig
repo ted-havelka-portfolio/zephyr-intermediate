@@ -22,6 +22,13 @@ config PUBLISHER_PERIOD_MS
 	  Interval at which l5-task1 sensor data publisher emits new message,
 	  with simulated sensor data.
 
+config CONSUMER_PERIOD_MS
+	int "Approximate interval at message processing thread executes."
+	default 50
+	help
+	  Approximate interval at which l5-task1 message processing thread acts
+	  on a message carrying simulated sensor data.
+
 config SUBSCRIBER_WDT_TIMEOUT_MS
 	int "Task watchdog timeout in milliseconds, for message subscriber thread."
 	default 2000

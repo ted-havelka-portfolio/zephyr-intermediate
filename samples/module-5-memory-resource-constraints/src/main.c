@@ -14,7 +14,6 @@
 LOG_MODULE_REGISTER(l5_task1, LOG_LEVEL_DBG);
 
 #define STACK_SIZE       1024
-#define SENSOR_PERIOD_MS CONFIG_PUBLISHER_PERIOD_MS
 
 // Forward declaration
 static void l5_listener_cb(const struct zbus_channel *chan);
@@ -123,7 +122,7 @@ static void sensor_thread_fn(void *p1, void *p2, void *p3)
 			LOG_WRN("[SENSOR] publish failed rc=%d", rc);
 		}
 
-		k_msleep(SENSOR_PERIOD_MS);
+		k_msleep(CONFIG_PUBLISHER_PERIOD_MS);
 	}
 
 	LOG_INF("* [SENSOR] done  *");
@@ -132,7 +131,7 @@ static void sensor_thread_fn(void *p1, void *p2, void *p3)
 }
 
 // For l5-task1, we are going to treat this logging thread as the consumer.
-// To this thread we associate a task watchdog timer.
+// With this thread we associate a task watchdog timer.
 
 static void logging_thread_fn(void *p1, void *p2, void *p3)
 {
@@ -178,12 +177,6 @@ static void logging_thread_fn(void *p1, void *p2, void *p3)
 			msg.x, msg.y, msg.z,
 			k_uptime_get_32() - msg.timestamp_ms);
 
-		/*
-		 * Slow logging thread.
-		 */
-
-		k_msleep(CONFIG_SUBSCRIBER_SIMULATED_WORK_DELAY_MS);
-
 		seq_num_cur = msg.seq;
 
 		if ((seq_num_cur - seq_num_prev) == 1) {
@@ -203,7 +196,17 @@ static void logging_thread_fn(void *p1, void *p2, void *p3)
 		}
 
 		seq_num_prev = seq_num_cur;
+
+		// TODO [ ] Test addition of pause here, shorter than publisher's throttled time period:
+		k_msleep(CONFIG_CONSUMER_PERIOD_MS);
 	}
+
+	/*
+	 * Slow logging thread, a one-up pause after message processing:
+	 */
+
+	k_msleep(CONFIG_SUBSCRIBER_SIMULATED_WORK_DELAY_MS);
+
 
 	LOG_INF("[LOGGING] done, received=%d messages", received);
 	k_sem_give(&consumer_done);
@@ -259,7 +262,7 @@ int main(void)
 {
 	LOG_INF("=== Lecture 5 task 1: Memory Resource Constraints ===");
 
-	LOG_INF("* Sensor publishes every %d ms", SENSOR_PERIOD_MS);
+	LOG_INF("* Sensor publishes every %d ms", CONFIG_PUBLISHER_PERIOD_MS);
 	LOG_INF("* Logging thread runs a little over %d ms",
 		CONFIG_SUBSCRIBER_SIMULATED_WORK_DELAY_MS);
 	LOG_INF("* Display listener runs in publisher context");
