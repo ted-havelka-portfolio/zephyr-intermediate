@@ -90,8 +90,11 @@ ZTEST(temp_alarm_check, test_below_threshold)
 		      SIM_TEMP_OF_20_C, status.last_temp);
 	zassert_equal(status.is_alarming, false, "Expecting sensor not to be alarming, got back %d",
 		      status.is_alarming);
-	zassert_equal(fake_sensor_sample_fetch_fake.call_count, 1, "- 1130 - Expect one call to faked sample fetch "
+	zassert_equal(fake_sensor_sample_fetch_fake.call_count, 1, "Expect one call to faked sample fetch "
 		       	"fn, got %", fake_sensor_sample_fetch_fake.call_count);
+	zassert_equal(fake_sensor_sample_fetch_fake.arg1_val, SENSOR_CHAN_AMBIENT_TEMP, "sample fetch "
+			"arg1_val holds %d, expect %d", fake_sensor_sample_fetch_fake.arg1_val,
+			SENSOR_CHAN_AMBIENT_TEMP);
 }
 
 ZTEST(temp_alarm_check, test_at_threshold)
@@ -155,6 +158,12 @@ ZTEST(temp_alarm_threshold, test_new_threshold_clears_alarm)
 		      status.is_alarming);
 
 	zassert_ok(temp_alarm_set_threshold(SIM_TEMP_OF_50_C), "Call to temp_set_threshold must succeed");
+	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
+	zassert_equal(status.is_alarming, false, "Expecting sensor not to be alarming, got back %d",
+		      status.is_alarming);
+
+	// 2026-12-05 - Moving call to temp_alarm_check() to after assertion
+	//  on alarming false, per course feedback.
 	zassert_ok(temp_alarm_check(), "Call to temp_alarm_check must succeed");
 	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
 
