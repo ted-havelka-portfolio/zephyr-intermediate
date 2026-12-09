@@ -5,6 +5,8 @@
 LOG_MODULE_REGISTER(l6_task, LOG_LEVEL_INF);
 
 #define STACK_SIZE            2048
+// #define CONTROL_PRIORITY         7
+// #define MAINTENANCE_PRIORITY     4
 #define CONTROL_PRIORITY         4
 #define MAINTENANCE_PRIORITY     7
 #define EVENT_PERIOD_MS        250
@@ -31,13 +33,18 @@ static void event_timer_expiry(struct k_timer *timer)
 	ARG_UNUSED(timer);
 
 	static uint32_t seq = 1;
+	//
+	// Note, k_msg_put() call is point in time we consider start of response
+	// time period.  Declare an event variable and initialize its 'ready_ms'
+	// member to current kernel time:
 	struct control_event event = {
 		.seq = seq++,
 		.ready_ms = k_uptime_get_32(),
 	};
 
 	// Not sure whether it is safe to lock scheduler here, but trying:
-	k_sched_lock();
+	// k_sched_lock();
+
 	/* Timer expiry runs in interrupt context, so never wait here. */
 	int ret = k_msgq_put(&control_queue, &event, K_NO_WAIT);
 
@@ -55,7 +62,9 @@ static void event_timer_expiry(struct k_timer *timer)
 	sys_trace_named_event("msg_ready", event.seq,
 				k_msgq_num_used_get(&control_queue));
 
-	k_sched_unlock();
+	// TODO [ ] k_sched_lock not in l6-homework branch source file, and not
+	//          mentioned in homework description file.
+	// k_sched_unlock();
 
 	/* TODO: Add an application trace event for this sequence. */
 }
@@ -103,28 +112,26 @@ static void control_fn(void *p1, void *p2, void *p3) // Begins with priority 7
 			work_item_late_count_fs++;
 		}
 
+		/*
 		LOG_INF("[CONTROL] processed seq=%u, pub time %u", event.seq,
 		event.ready_ms);
 
-		// uint32_t time_now = k_uptime_get_32();
 		LOG_INF("[CONTROL] processed message in %d milliseconds",
-		// time_now - event.ready_ms);
 		latency_ms);
+		*/
 
-		/* TODO: [x] Define a response-time guarantee. */
-		/* TODO: [x] Measure latency and count every deadline miss. */
-		/* TODO: [x] Rate-limit repeated warning messages. */
-		/* TODO: [x] Add an application trace event for completion. */
+		LOG_INF("[CONTROL] processed seq=%u, pub time %u ms, response "
+			"time %u ms", event.seq, event.ready_ms, latency_ms);
 
-		// Response-time guarantee is the sum of 
+		// Response-time guarantee we are asked to meet for the l6 task
+		// is a period of 10ms, starting at time of message queue
+		// submission with k_msgq_put() and ending with message
+		// retrieval in the corresponding call to k_msgq_get().
 		//
-		// (1) (EVENT_PERIOD_MS + MAINT_PERIOD_MS) + scheduling_time
-		//
-		// On a microcontroller running in the tens of megahertz,
-		// scheduling time will generally be sub-millisecond.  It will
-		// be greater than zero time, but is or should be at least an
-		// order of magnitude smaller than the the pending and ready
-		// periods.
+		// A timestamp created in the event_timer_expiry callback,
+		// just prior to submitting a message, contains a timestamp.
+		// The app uses that timestamp to check whether the response-
+		// time guarantee is fulfilled or missed.
 
 		if (missed_count_fs > 0) {
 			missed_report_helper("CONTROL");

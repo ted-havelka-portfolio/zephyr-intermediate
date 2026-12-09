@@ -97,308 +97,85 @@ Kconfig symbols) set to:
 #define MAINTENANCE_LOAD_US  45000
 ```
 
-## Output After 11-30 Application Amendments
+## Sample App Output
 
-Per Iomico feedback the maintenance load period is returned to its original
-value of 45000 ms.  The application now also keeps count of the number of
-work items which take longer than 10 ms to complete.  Strangely, there are
-no longer add-to-queue failures.  The output as of 2026-11-30 is shown
-here:
+Output After 12-09 Application Amendments
 
 ```
 [00:00:00.000,000] <inf> l6_task: === L6 Homework: Runtime Investigation ===
 [00:00:00.001,000] <inf> l6_task: Control work must start within 10 ms
 [00:00:00.001,000] <inf> l6_task: Inspect, measure, trace, explain, and correct the delay
-[00:00:00.546,000] <inf> l6_task: [CONTROL] processed seq=1, pub time 501
-[00:00:00.546,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:00.796,000] <inf> l6_task: [CONTROL] processed seq=2, pub time 751
-[00:00:00.796,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:01.046,000] <inf> l6_task: [CONTROL] processed seq=3, pub time 1001
-[00:00:01.046,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:01.296,000] <inf> l6_task: [CONTROL] processed seq=4, pub time 1251
-[00:00:01.296,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:01.546,000] <inf> l6_task: [CONTROL] processed seq=5, pub time 1501
-[00:00:01.546,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:01.796,000] <inf> l6_task: [CONTROL] processed seq=6, pub time 1751
-[00:00:01.796,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:02.046,000] <inf> l6_task: [CONTROL] processed seq=7, pub time 2001
-[00:00:02.046,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
+[00:00:00.546,000] <inf> l6_task: [CONTROL] processed seq=1, pub time 501 ms, response time 45 ms
+[00:00:00.796,000] <inf> l6_task: [CONTROL] processed seq=2, pub time 751 ms, response time 45 ms
+[00:00:01.046,000] <inf> l6_task: [CONTROL] processed seq=3, pub time 1001 ms, response time 45 ms
+[00:00:01.296,000] <inf> l6_task: [CONTROL] processed seq=4, pub time 1251 ms, response time 45 ms
+[00:00:01.546,000] <inf> l6_task: [CONTROL] processed seq=5, pub time 1501 ms, response time 45 ms
+[00:00:01.796,000] <inf> l6_task: [CONTROL] processed seq=6, pub time 1751 ms, response time 45 ms
+[00:00:02.046,000] <inf> l6_task: [CONTROL] processed seq=7, pub time 2001 ms, response time 45 ms
 [00:00:02.046,000] <inf> l6_task: [CONTROL] Missed message count 0
 [00:00:02.046,000] <inf> l6_task: [CONTROL] Late work item count 7
 [00:00:02.046,000] <inf> l6_task: [CONTROL] (work expected to take 10 ms or less)
-[00:00:02.296,000] <inf> l6_task: [CONTROL] processed seq=8, pub time 2251
-[00:00:02.296,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:02.546,000] <inf> l6_task: [CONTROL] processed seq=9, pub time 2501
-[00:00:02.546,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:02.796,000] <inf> l6_task: [CONTROL] processed seq=10, pub time 2751
-[00:00:02.796,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:03.046,000] <inf> l6_task: [CONTROL] processed seq=11, pub time 3001
-[00:00:03.046,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:03.296,000] <inf> l6_task: [CONTROL] processed seq=12, pub time 3251
-[00:00:03.296,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:03.546,000] <inf> l6_task: [CONTROL] processed seq=13, pub time 3501
-[00:00:03.546,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:03.796,000] <inf> l6_task: [CONTROL] processed seq=14, pub time 3751
-[00:00:03.796,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:04.046,000] <inf> l6_task: [CONTROL] processed seq=15, pub time 4001
-[00:00:04.046,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
+[00:00:02.296,000] <inf> l6_task: [CONTROL] processed seq=8, pub time 2251 ms, response time 45 ms
+[00:00:02.546,000] <inf> l6_task: [CONTROL] processed seq=9, pub time 2501 ms, response time 45 ms
+[00:00:02.796,000] <inf> l6_task: [CONTROL] processed seq=10, pub time 2751 ms, response time 45 ms
+[00:00:03.046,000] <inf> l6_task: [CONTROL] processed seq=11, pub time 3001 ms, response time 45 ms
+[00:00:03.296,000] <inf> l6_task: [CONTROL] processed seq=12, pub time 3251 ms, response time 45 ms
+[00:00:03.546,000] <inf> l6_task: [CONTROL] processed seq=13, pub time 3501 ms, response time 45 ms
+[00:00:03.796,000] <inf> l6_task: [CONTROL] processed seq=14, pub time 3751 ms, response time 45 ms
+[00:00:04.046,000] <inf> l6_task: [CONTROL] processed seq=15, pub time 4001 ms, response time 45 ms
 [00:00:04.046,000] <inf> l6_task: [CONTROL] Missed message count 0
 [00:00:04.046,000] <inf> l6_task: [CONTROL] Late work item count 15
 [00:00:04.046,000] <inf> l6_task: [CONTROL] (work expected to take 10 ms or less)
-[00:00:04.296,000] <inf> l6_task: [CONTROL] processed seq=16, pub time 4251
-[00:00:04.296,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
+[00:00:04.296,000] <inf> l6_task: [CONTROL] processed seq=16, pub time 4251 ms, response time 45 ms
+[00:00:04.546,000] <inf> l6_task: [CONTROL] processed seq=17, pub time 4501 ms, response time 45 ms
+[00:00:04.796,000] <inf> l6_task: [CONTROL] processed seq=18, pub time 4751 ms, response time 45 ms
+[00:00:05.046,000] <inf> l6_task: [CONTROL] processed seq=19, pub time 5001 ms, response time 45 ms
+[00:00:05.296,000] <inf> l6_task: [CONTROL] processed seq=20, pub time 5251 ms, response time 45 ms
+[00:00:05.546,000] <inf> l6_task: [CONTROL] processed seq=21, pub time 5501 ms, response time 45 ms
+[00:00:05.796,000] <inf> l6_task: [CONTROL] processed seq=22, pub time 5751 ms, response time 45 ms
+[00:00:06.046,000] <inf> l6_task: [CONTROL] processed seq=23, pub time 6001 ms, response time 45 ms
+[00:00:06.046,000] <inf> l6_task: [CONTROL] Missed message count 0
+[00:00:06.046,000] <inf> l6_task: [CONTROL] Late work item count 23
+uart:~$
+
 ```
 
+
 By switching control thread and maintenance thread priorities, the slow handling
-of work items goes away.  This is evident with
+of work items goes away.  This is evident with the changes:
+
 ```
   #define CONTROL_PRIORITY         4
   #define MAINTENANCE_PRIORITY     7
 ```
+
 and the consequent output:
 
 ```
 [00:00:00.000,000] <inf> l6_task: === L6 Homework: Runtime Investigation ===
 [00:00:00.001,000] <inf> l6_task: Control work must start within 10 ms
 [00:00:00.001,000] <inf> l6_task: Inspect, measure, trace, explain, and correct the delay
-[00:00:00.501,000] <inf> l6_task: [CONTROL] processed seq=1, pub time 501
-[00:00:00.501,000] <inf> l6_task: [CONTROL] processed message in 0 milliseconds
-[00:00:00.751,000] <inf> l6_task: [CONTROL] processed seq=2, pub time 751
-[00:00:00.751,000] <inf> l6_task: [CONTROL] processed message in 0 milliseconds
-[00:00:01.001,000] <inf> l6_task: [CONTROL] processed seq=3, pub time 1001
-[00:00:01.001,000] <inf> l6_task: [CONTROL] processed message in 0 milliseconds
-[00:00:01.251,000] <inf> l6_task: [CONTROL] processed seq=4, pub time 1251
-[00:00:01.251,000] <inf> l6_task: [CONTROL] processed message in 0 milliseconds
-[00:00:01.501,000] <inf> l6_task: [CONTROL] processed seq=5, pub time 1501
-[00:00:01.501,000] <inf> l6_task: [CONTROL] processed message in 0 milliseconds
-[00:00:01.751,000] <inf> l6_task: [CONTROL] processed seq=6, pub time 1751
-[00:00:01.751,000] <inf> l6_task: [CONTROL] processed message in 0 milliseconds
-[00:00:02.001,000] <inf> l6_task: [CONTROL] processed seq=7, pub time 2001
-[00:00:02.001,000] <inf> l6_task: [CONTROL] processed message in 0 milliseconds
-[00:00:02.251,000] <inf> l6_task: [CONTROL] processed seq=8, pub time 2251
-[00:00:02.251,000] <inf> l6_task: [CONTROL] processed message in 0 milliseconds
-```
-
-## Prior Commit Output
-
-Late November amendments changed only the value of MAINTENANCE_LOAD_US, and added
-a global integer and counting code, to track slow work items.  For some reason
-the application in the previous commit with hash 7b17c0b shows failures to add
-messages to the message queue.
-
-The older app version output is captured here:
+[00:00:00.501,000] <inf> l6_task: [CONTROL] processed seq=1, pub time 501 ms, response time 0 ms
+[00:00:00.751,000] <inf> l6_task: [CONTROL] processed seq=2, pub time 751 ms, response time 0 ms
+[00:00:01.001,000] <inf> l6_task: [CONTROL] processed seq=3, pub time 1001 ms, response time 0 ms
+[00:00:01.251,000] <inf> l6_task: [CONTROL] processed seq=4, pub time 1251 ms, response time 0 ms
+[00:00:01.501,000] <inf> l6_task: [CONTROL] processed seq=5, pub time 1501 ms, response time 0 ms
+[00:00:01.751,000] <inf> l6_task: [CONTROL] processed seq=6, pub time 1751 ms, response time 0 ms
+[00:00:02.001,000] <inf> l6_task: [CONTROL] processed seq=7, pub time 2001 ms, response time 0 ms
+[00:00:02.251,000] <inf> l6_task: [CONTROL] processed seq=8, pub time 2251 ms, response time 0 ms
+[00:00:02.501,000] <inf> l6_task: [CONTROL] processed seq=9, pub time 2501 ms, response time 0 ms
+[00:00:02.751,000] <inf> l6_task: [CONTROL] processed seq=10, pub time 2751 ms, response time 0 ms
+[00:00:03.001,000] <inf> l6_task: [CONTROL] processed seq=11, pub time 3001 ms, response time 0 ms
+[00:00:03.251,000] <inf> l6_task: [CONTROL] processed seq=12, pub time 3251 ms, response time 0 ms
+[00:00:03.501,000] <inf> l6_task: [CONTROL] processed seq=13, pub time 3501 ms, response time 0 ms
 
 ```
-[00:00:00.000,000] <inf> l6_task: === L6 Homework: Runtime Investigation ===
-[00:00:00.000,000] <inf> l6_task: Control work must start within 10 ms
-[00:00:00.000,000] <inf> l6_task: Inspect, measure, trace, explain, and correct the delay
-M1 - l6
-[00:00:01.750,000] <err> l6_task: Failed message add to queue, sequence no 6
-[00:00:02.000,000] <err> l6_task: Failed message add to queue, sequence no 7
-[00:00:02.000,000] <inf> l6_task: [CONTROL] processed seq=1, pub time 500
-[00:00:02.000,000] <inf> l6_task: [CONTROL] processed message in 1500 milliseconds
-[00:00:02.001,000] <inf> l6_task: [CONTROL] processed seq=2, pub time 750
-[00:00:02.001,000] <inf> l6_task: [CONTROL] processed message in 1251 milliseconds
-[00:00:02.001,000] <inf> l6_task: [CONTROL] processed seq=3, pub time 1000
-[00:00:02.001,000] <inf> l6_task: [CONTROL] processed message in 1001 milliseconds
-[00:00:02.001,000] <inf> l6_task: [CONTROL] processed seq=4, pub time 1250
-[00:00:02.001,000] <inf> l6_task: [CONTROL] processed message in 751 milliseconds
-[00:00:02.001,000] <inf> l6_task: [CONTROL] processed seq=5, pub time 1500
-[00:00:02.001,000] <inf> l6_task: [CONTROL] processed message in 501 milliseconds
-[00:00:03.500,000] <err> l6_task: Failed message add to queue, sequence no 13
-[00:00:03.750,000] <err> l6_task: Failed message add to queue, sequence no 14
-[00:00:03.750,000] <inf> l6_task: [CONTROL] processed seq=8, pub time 2250
-[00:00:03.750,000] <inf> l6_task: [CONTROL] processed message in 1500 milliseconds
-[00:00:03.751,000] <inf> l6_task: [CONTROL] Missed message count 4
-[00:00:03.751,000] <inf> l6_task: [CONTROL] processed seq=9, pub time 2500
-[00:00:03.751,000] <inf> l6_task: [CONTROL] processed message in 1251 milliseconds
-[00:00:03.751,000] <inf> l6_task: [CONTROL] processed seq=10, pub time 2750
-[00:00:03.751,000] <inf> l6_task: [CONTROL] processed message in 1001 milliseconds
-[00:00:03.751,000] <inf> l6_task: [CONTROL] processed seq=11, pub time 3000
-[00:00:03.751,000] <inf> l6_task: [CONTROL] processed message in 751 milliseconds
-[00:00:03.751,000] <inf> l6_task: [CONTROL] processed seq=12, pub time 3250
-[00:00:03.751,000] <inf> l6_task: [CONTROL] processed message in 501 milliseconds
-[00:00:05.250,000] <err> l6_task: Failed message add to queue, sequence no 20
-[00:00:05.500,000] <err> l6_task: Failed message add to queue, sequence no 21
-[00:00:05.500,000] <inf> l6_task: [CONTROL] processed seq=15, pub time 4000
-[00:00:05.500,000] <inf> l6_task: [CONTROL] processed message in 1500 milliseconds
-[00:00:05.501,000] <inf> l6_task: [CONTROL] processed seq=16, pub time 4250
-[00:00:05.501,000] <inf> l6_task: [CONTROL] processed message in 1251 milliseconds
-[00:00:05.501,000] <inf> l6_task: [CONTROL] processed seq=17, pub time 4500
-[00:00:05.501,000] <inf> l6_task: [CONTROL] processed message in 1001 milliseconds
-[00:00:05.501,000] <inf> l6_task: [CONTROL] processed seq=18, pub time 4750
-[00:00:05.501,000] <inf> l6_task: [CONTROL] processed message in 751 milliseconds
-[00:00:05.501,000] <inf> l6_task: [CONTROL] processed seq=19, pub time 5000
-[00:00:05.501,000] <inf> l6_task: [CONTROL] processed message in 501 milliseconds
-[00:00:07.000,000] <err> l6_task: Failed message add to queue, sequence no 27
-[00:00:07.250,000] <err> l6_task: Failed message add to queue, sequence no 28
-[00:00:07.250,000] <inf> l6_task: [CONTROL] processed seq=22, pub time 5750
-[00:00:07.250,000] <inf> l6_task: [CONTROL] processed message in 1500 milliseconds
-[00:00:07.251,000] <inf> l6_task: [CONTROL] Missed message count 8
-[00:00:07.251,000] <inf> l6_task: [CONTROL] processed seq=23, pub time 6000
-[00:00:07.251,000] <inf> l6_task: [CONTROL] processed message in 1251 milliseconds
-[00:00:07.251,000] <inf> l6_task: [CONTROL] processed seq=24, pub time 6250
-[00:00:07.251,000] <inf> l6_task: [CONTROL] processed message in 1001 milliseconds
-[00:00:07.251,000] <inf> l6_task: [CONTROL] processed seq=25, pub time 6500
-[00:00:07.251,000] <inf> l6_task: [CONTROL] processed message in 751 milliseconds
-[00:00:07.251,000] <inf> l6_task: [CONTROL] processed seq=26, pub time 6750
-[00:00:07.251,000] <inf> l6_task: [CONTROL] processed message in 501 milliseconds
-[00:00:08.750,000] <err> l6_task: Failed message add to queue, sequence no 34
-[00:00:09.000,000] <err> l6_task: Failed message add to queue, sequence no 35
-[00:00:09.000,000] <inf> l6_task: [CONTROL] processed seq=29, pub time 7500
-[00:00:09.000,000] <inf> l6_task: [CONTROL] processed message in 1500 milliseconds
-[00:00:09.001,000] <inf> l6_task: [CONTROL] processed seq=30, pub time 7750
-[00:00:09.001,000] <inf> l6_task: [CONTROL] processed message in 1251 milliseconds
-[00:00:09.001,000] <inf> l6_task: [CONTROL] processed seq=31, pub time 8000
-[00:00:09.001,000] <inf> l6_task: [CONTROL] processed message in 1001 milliseconds
-[00:00:09.001,000] <inf> l6_task: [CONTROL] processed seq=32, pub time 8250
-[00:00:09.001,000] <inf> l6_task: [CONTROL] processed message in 751 milliseconds
-[00:00:09.001,000] <inf> l6_task: [CONTROL] processed seq=33, pub time 8500
-[00:00:09.001,000] <inf> l6_task: [CONTROL] processed message in 501 milliseconds
-[00:00:10.500,000] <err> l6_task: Failed message add to queue, sequence no 41
-[00:00:10.750,000] <err> l6_task: Failed message add to queue, sequence no 42
-[00:00:10.750,000] <inf> l6_task: [CONTROL] processed seq=36, pub time 9250
-[00:00:10.750,000] <inf> l6_task: [CONTROL] processed message in 1500 milliseconds
-[00:00:10.751,000] <inf> l6_task: [CONTROL] Missed message count 12
-[00:00:10.751,000] <inf> l6_task: [CONTROL] processed seq=37, pub time 9500
-[00:00:10.751,000] <inf> l6_task: [CONTROL] processed message in 1251 milliseconds
-[00:00:10.751,000] <inf> l6_task: [CONTROL] processed seq=38, pub time 9750
-[00:00:10.751,000] <inf> l6_task: [CONTROL] processed message in 1001 milliseconds
-[00:00:10.751,000] <inf> l6_task: [CONTROL] processed seq=39, pub time 10000
-[00:00:10.751,000] <inf> l6_task: [CONTROL] processed message in 751 milliseconds
-[00:00:10.751,000] <inf> l6_task: [CONTROL] processed seq=40, pub time 10250
-[00:00:10.751,000] <inf> l6_task: [CONTROL] processed message in 501 milliseconds
-[00:00:12.250,000] <err> l6_task: Failed message add to queue, sequence no 48
-[00:00:12.500,000] <err> l6_task: Failed message add to queue, sequence no 49
-[00:00:12.500,000] <inf> l6_task: [CONTROL] processed seq=43, pub time 11000
-[00:00:12.500,000] <inf> l6_task: [CONTROL] processed message in 1500 milliseconds
-[00:00:12.501,000] <inf> l6_task: [CONTROL] processed seq=44, pub time 11250
-[00:00:12.501,000] <inf> l6_task: [CONTROL] processed message in 1251 milliseconds
-[00:00:12.501,000] <inf> l6_task: [CONTROL] processed seq=45, pub time 11500
-[00:00:12.501,000] <inf> l6_task: [CONTROL] processed message in 1001 milliseconds
-[00:00:12.501,000] <inf> l6_task: [CONTROL] processed seq=46, pub time 11750
-[00:00:12.501,000] <inf> l6_task: [CONTROL] processed message in 751 milliseconds
-[00:00:12.501,000] <inf> l6_task: [CONTROL] processed seq=47, pub time 12000
-[00:00:12.501,000] <inf> l6_task: [CONTROL] processed message in 501 milliseconds
-[00:00:14.000,000] <err> l6_task: Failed message add to queue, sequence no 55
-[00:00:14.250,000] <err> l6_task: Failed message add to queue, sequence no 56
-[00:00:14.250,000] <inf> l6_task: [CONTROL] processed seq=50, pub time 12750
-[00:00:14.250,000] <inf> l6_task: [CONTROL] processed message in 1500 milliseconds
-[00:00:14.251,000] <inf> l6_task: [CONTROL] Missed message count 16
-[00:00:14.251,000] <inf> l6_task: [CONTROL] processed seq=51, pub time 13000
-[00:00:14.251,000] <inf> l6_task: [CONTROL] processed message in 1251 milliseconds
-[00:00:14.251,000] <inf> l6_task: [CONTROL] processed seq=52, pub time 13250
-[00:00:14.251,000] <inf> l6_task: [CONTROL] processed message in 1001 milliseconds
-[00:00:14.251,000] <inf> l6_task: [CONTROL] processed seq=53, pub time 13500
-[00:00:14.251,000] <inf> l6_task: [CONTROL] processed message in 751 milliseconds
-[00:00:14.251,000] <inf> l6_task: [CONTROL] processed seq=54, pub time 13750
-[00:00:14.251,000] <inf> l6_task: [CONTROL] processed message in 501 milliseconds
-[00:00:15.750,000] <err> l6_task: Failed message add to queue, sequence no 62
-[00:00:16.000,000] <err> l6_task: Failed message add to queue, sequence no 63
-[00:00:16.000,000] <inf> l6_task: [CONTROL] processed seq=57, pub time 14500
-[00:00:16.000,000] <inf> l6_task: [CONTROL] processed message in 1500 milliseconds
-[00:00:16.001,000] <inf> l6_task: [CONTROL] processed seq=58, pub time 14750
-[00:00:16.001,000] <inf> l6_task: [CONTROL] processed message in 1251 milliseconds
-[00:00:16.001,000] <inf> l6_task: [CONTROL] processed seq=59, pub time 15000
-[00:00:16.001,000] <inf> l6_task: [CONTROL] processed message in 1001 milliseconds
-[00:00:16.001,000] <inf> l6_task: [CONTROL] processed seq=60, pub time 15250
-```
 
-With the maintenance thread configured to run and finish faster than the message
-producer interval, dropped message error and queue push failures go away:
-
-```
-[00:00:00.000,000] <inf> l6_task: === L6 Homework: Runtime Investigation ===
-[00:00:00.000,000] <inf> l6_task: Control work must start within 10 ms
-[00:00:00.000,000] <inf> l6_task: Inspect, measure, trace, explain, and correct the delay
-M1 - l6
-[00:00:00.545,000] <inf> l6_task: [CONTROL] processed seq=1, pub time 500
-[00:00:00.545,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:00.795,000] <inf> l6_task: [CONTROL] processed seq=2, pub time 750
-[00:00:00.795,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:01.045,000] <inf> l6_task: [CONTROL] processed seq=3, pub time 1000
-[00:00:01.045,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:01.295,000] <inf> l6_task: [CONTROL] processed seq=4, pub time 1250
-[00:00:01.295,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:01.545,000] <inf> l6_task: [CONTROL] processed seq=5, pub time 1500
-[00:00:01.545,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:01.795,000] <inf> l6_task: [CONTROL] processed seq=6, pub time 1750
-[00:00:01.795,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:02.045,000] <inf> l6_task: [CONTROL] processed seq=7, pub time 2000
-[00:00:02.045,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:02.295,000] <inf> l6_task: [CONTROL] processed seq=8, pub time 2250
-[00:00:02.295,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:02.545,000] <inf> l6_task: [CONTROL] processed seq=9, pub time 2500
-[00:00:02.545,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:02.795,000] <inf> l6_task: [CONTROL] processed seq=10, pub time 2750
-[00:00:02.795,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:03.045,000] <inf> l6_task: [CONTROL] processed seq=11, pub time 3000
-[00:00:03.045,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:03.295,000] <inf> l6_task: [CONTROL] processed seq=12, pub time 3250
-[00:00:03.295,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:03.545,000] <inf> l6_task: [CONTROL] processed seq=13, pub time 3500
-[00:00:03.545,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:03.795,000] <inf> l6_task: [CONTROL] processed seq=14, pub time 3750
-[00:00:03.795,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:04.045,000] <inf> l6_task: [CONTROL] processed seq=15, pub time 4000
-[00:00:04.045,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:04.295,000] <inf> l6_task: [CONTROL] processed seq=16, pub time 4250
-[00:00:04.295,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:04.545,000] <inf> l6_task: [CONTROL] processed seq=17, pub time 4500
-[00:00:04.545,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:04.795,000] <inf> l6_task: [CONTROL] processed seq=18, pub time 4750
-[00:00:04.795,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:05.045,000] <inf> l6_task: [CONTROL] processed seq=19, pub time 5000
-[00:00:05.045,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:05.295,000] <inf> l6_task: [CONTROL] processed seq=20, pub time 5250
-[00:00:05.295,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:05.545,000] <inf> l6_task: [CONTROL] processed seq=21, pub time 5500
-[00:00:05.545,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:05.795,000] <inf> l6_task: [CONTROL] processed seq=22, pub time 5750
-[00:00:05.795,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:06.045,000] <inf> l6_task: [CONTROL] processed seq=23, pub time 6000
-[00:00:06.045,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:06.295,000] <inf> l6_task: [CONTROL] processed seq=24, pub time 6250
-[00:00:06.295,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:06.545,000] <inf> l6_task: [CONTROL] processed seq=25, pub time 6500
-[00:00:06.545,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:06.795,000] <inf> l6_task: [CONTROL] processed seq=26, pub time 6750
-[00:00:06.795,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:07.045,000] <inf> l6_task: [CONTROL] processed seq=27, pub time 7000
-[00:00:07.045,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:07.295,000] <inf> l6_task: [CONTROL] processed seq=28, pub time 7250
-[00:00:07.295,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:07.545,000] <inf> l6_task: [CONTROL] processed seq=29, pub time 7500
-[00:00:07.545,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:07.795,000] <inf> l6_task: [CONTROL] processed seq=30, pub time 7750
-[00:00:07.795,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:08.045,000] <inf> l6_task: [CONTROL] processed seq=31, pub time 8000
-[00:00:08.045,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:08.295,000] <inf> l6_task: [CONTROL] processed seq=32, pub time 8250
-[00:00:08.295,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:08.545,000] <inf> l6_task: [CONTROL] processed seq=33, pub time 8500
-[00:00:08.545,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:08.795,000] <inf> l6_task: [CONTROL] processed seq=34, pub time 8750
-[00:00:08.795,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:09.045,000] <inf> l6_task: [CONTROL] processed seq=35, pub time 9000
-[00:00:09.045,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:09.295,000] <inf> l6_task: [CONTROL] processed seq=36, pub time 9250
-[00:00:09.295,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:09.545,000] <inf> l6_task: [CONTROL] processed seq=37, pub time 9500
-[00:00:09.545,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:09.795,000] <inf> l6_task: [CONTROL] processed seq=38, pub time 9750
-[00:00:09.795,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:10.045,000] <inf> l6_task: [CONTROL] processed seq=39, pub time 10000
-[00:00:10.045,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:10.295,000] <inf> l6_task: [CONTROL] processed seq=40, pub time 10250
-[00:00:10.295,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:10.545,000] <inf> l6_task: [CONTROL] processed seq=41, pub time 10500
-[00:00:10.545,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:10.795,000] <inf> l6_task: [CONTROL] processed seq=42, pub time 10750
-[00:00:10.795,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-[00:00:11.045,000] <inf> l6_task: [CONTROL] processed seq=43, pub time 11000
-[00:00:11.045,000] <inf> l6_task: [CONTROL] processed message in 45 milliseconds
-```
+It is still the case, however, per Iomocio Lecture 6 slide 17 that a high
+or higher priorty for a given thread cannot make it runnable when it is
+pending.  That is to say, if the maintenance thread is scheduled such that it
+prohibits the control thread from getting a message from the message queue
+within the guaranteed response time, then the guaratee will not be met.
 
 ## Thread Inspection on Real Hardware
 
