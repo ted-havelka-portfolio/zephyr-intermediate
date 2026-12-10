@@ -111,17 +111,14 @@ ZTEST(temp_alarm_sensor_errors, test_fail_then_recover)
 	sensor_fake_set_temperature(SIM_TEMP_OF_20_C);
 
 	// Verify #3
+	int32_t rc = temp_alarm_check();
+	zassert_equal(rc, -EIO, "Expecting first alarm check to return status "
+			"of -EIO, got %d", rc);
 
-	// Note, call to temp_alarm_check() returns error code when
-	// this test suite runs.  So avoid use of zassert_ok():
-	// zassert_ok(temp_alarm_check(), "Call to temp_alarm_check must succeed");
-	//
-	// Second call succeeds because of the sequence of return values
-	// assigned to fake_sensor_sample_fetch(), in 'before' hook.
-	temp_alarm_check();
-	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
+	rc = temp_alarm_check();
+	zassert_equal(rc, 0, "Expecting second alarm check to return status "
+			"of zero, got %d", rc);
 
-	temp_alarm_check();
 	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
 
 	zassert_equal(status.last_temp, SIM_TEMP_OF_20_C, "Expecting last "
