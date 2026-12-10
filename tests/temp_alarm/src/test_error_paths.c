@@ -7,6 +7,9 @@
  *
  * Run:
  *   west twister -T tests/temp_alarm -p native_sim
+ *
+ * @note Test bodies filled in by Ted Havelka, 2026 Zephyr Intermediate Cohort
+ * @date 2026-11-30, amended 2026-12-09
  */
 
 #include <errno.h>
@@ -19,6 +22,8 @@
 #define DEFAULT_THRESHOLD 30
 
 #define SIM_TEMP_OF_20_C 20
+#define SIM_TEMP_OF_30_C 30
+#define SIM_TEMP_OF_31_C 31
 
 static int32_t return_vals_fetch_fs[2] = { -EIO, 0 };
 
@@ -29,8 +34,6 @@ static void before(void *fixture)
 
 	sensor_fake_reset();
 	sensor_fake_init();
-
-	SET_RETURN_SEQ(fake_sensor_sample_fetch, return_vals_fetch_fs, 2);
 
 	zassume_ok(temp_alarm_init(&fake_sensor_dev, DEFAULT_THRESHOLD),
 		   "precondition: temp_alarm_init must succeed");
@@ -51,6 +54,8 @@ ZTEST(temp_alarm_sensor_errors, test_fetch_error_propagates)
 	 * and the module does not go on to read the channel.
 	 * See TEST_SPEC.md "Suite temp_alarm_sensor_errors" #1.
 	 */
+
+	SET_RETURN_SEQ(fake_sensor_sample_fetch, return_vals_fetch_fs, 2);
 
 	struct temp_alarm_status status;
 	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
@@ -106,6 +111,8 @@ ZTEST(temp_alarm_sensor_errors, test_fail_then_recover)
 	 * See TEST_SPEC.md "Suite temp_alarm_sensor_errors" #3.
 	 */
 
+	SET_RETURN_SEQ(fake_sensor_sample_fetch, return_vals_fetch_fs, 2);
+
 	struct temp_alarm_status status;
 	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
 	sensor_fake_set_temperature(SIM_TEMP_OF_20_C);
@@ -144,8 +151,6 @@ ZTEST(temp_alarm_invalid_input, test_get_status_null)
 	/* TODO(l8-task2): a NULL status pointer is rejected.
 	 * See TEST_SPEC.md "Suite temp_alarm_invalid_input" #1.
 	 */
-
-	// struct temp_alarm_status status;
 
         // zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
 	int32_t rc = temp_alarm_get_status(NULL);
@@ -186,6 +191,8 @@ ZTEST(temp_alarm_invalid_input, test_set_threshold_out_of_range)
 	 * See TEST_SPEC.md "Suite temp_alarm_invalid_input" #4.
 	 */
 
+	struct temp_alarm_status status;
+
 	int32_t rc = temp_alarm_set_threshold(-1);
 	zassert_equal(rc, -EINVAL, "Setting alarm threshold to -1 "
 		"value, expecting -EINVAL, but gdt %d", rc);
@@ -193,4 +200,18 @@ ZTEST(temp_alarm_invalid_input, test_set_threshold_out_of_range)
 	rc = temp_alarm_set_threshold(101);
 	zassert_equal(rc, -EINVAL, "Setting alarm threshold to 101 "
 		"value, expecting -EINVAL, but gdt %d", rc);
+
+	// Simulate an above-threshold temperature:
+	sensor_fake_set_temperature(SIM_TEMP_OF_31_C);
+	rc = temp_alarm_check();
+	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
+	zassert_equal(status.is_alarming, true, "Expecting sensor not to be "
+			"alarming, got back %d", status.is_alarming);
+
+	// Simulate a below-threshold temperature:
+	sensor_fake_set_temperature(SIM_TEMP_OF_30_C);
+	rc = temp_alarm_check();
+	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
+	zassert_equal(status.is_alarming, false, "Expecting sensor not to be "
+			"alarming, got back %d", status.is_alarming);
 }
