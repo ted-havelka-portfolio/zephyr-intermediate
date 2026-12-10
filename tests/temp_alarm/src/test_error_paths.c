@@ -79,8 +79,18 @@ ZTEST(temp_alarm_sensor_errors, test_channel_get_error_propagates)
 	struct temp_alarm_status status;
 	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
 
+	// Per 12-09 feedback, setting two fake function attrs:
+	fake_sensor_channel_get_fake.custom_fake = NULL;
+	fake_sensor_channel_get_fake.return_val = -EIO;
+	int32_t rc = temp_alarm_check();
+        zassert_equal(rc, -EIO, "Expect custom fake function to return "
+			"-EIO, got %d", rc);
+
 	// Verify #2
-	temp_alarm_check();
+	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
+        zassert_equal(status.last_error, -EIO, "From temp alarm check API "
+			"expect last error = -EIO, got %d", status.last_error);
+
         zassert_equal(fake_sensor_sample_fetch_fake.call_count, 1, "Expect one "
 		"call to faked sample fetch fn, got %d",
 		fake_sensor_sample_fetch_fake.call_count);
