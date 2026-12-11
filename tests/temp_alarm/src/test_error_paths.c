@@ -68,10 +68,13 @@ ZTEST(temp_alarm_sensor_errors, test_fetch_error_propagates)
 	// sensor_sample_fetch_chan() and sensor_channel_get()
 	// to be called.
 
-	// zassert_ok(temp_alarm_check(), "Call to temp_alarm_check must succeed");
 	int32_t rc = temp_alarm_check();
         zassert_equal(rc, -EIO, "Expect custom fake function to return "
 			"-EIO, got %d", rc);
+
+	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
+	zassert_equal(status.last_error, -EIO, "From temp alarm check API "
+			"expect last error = -EIO, got %d", status.last_error);
 
 	zassert_equal(fake_sensor_channel_get_fake.call_count, 0, "Expect "
 			"call count to fake channel get to be zero, got %d",
